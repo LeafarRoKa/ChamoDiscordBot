@@ -1,4 +1,3 @@
-from stats_system.server_stats import Server_stats
 def hex_color_to_rgb(hex_str:str):
     nums =hex_str.strip('#')#if i would convert it here it would loose its structure bcs dd could turn into more than two positions but in the str it is always 2 positions
     r = int(nums[0:2],16)#first one so pos 0 included second isn't so from 0 to and without 2 so from 0 to 1

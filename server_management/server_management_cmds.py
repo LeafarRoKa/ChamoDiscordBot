@@ -159,9 +159,6 @@ class Server_management(commands.Cog):
                 if isinstance(strikes_requirements,str):
                     strikes_requirements = preset['strikes']
                 roles_names[response] = {'xp':xp_requirement,'strikes':strikes_requirements,'pos':i}
-                # if len(set(roles_names.values())) != len(roles_names.values()):
-                #     await ctx.send('You can\'t have two roles with the same name.\nYou will have to repeat the role naming process\n')
-                #     return await role_name_defentition()
             return roles_names
         
         roles_name = await role_name_defentition()
