@@ -17,6 +17,7 @@ data/*.json
 data/*.stats
 images/sent_img.png
 data/not_set_up.json
+data/server_stats.txt
 
 # OS generated files
 .DS_Store

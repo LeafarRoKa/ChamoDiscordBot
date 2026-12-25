@@ -139,13 +139,19 @@ class Server_management(commands.Cog):
                 await ctx.guild.create_text_channel(name)
         await ctx.send('In the following you will need to create 5 roles. The roles beyond 5. are optional and would be mini-mod, mod, admin, owner(if you would like to not create any of these roles respond None as the role name.)')
 
-        async def role_name_defentition() -> dict[str,Roles_requirement]:
+        async def role_name_defentition() -> dict[str,Roles_requirement]|None:
             roles_names = {}
             for i in range(1,10):
-                preset = REQUIREMENTS_TEMPLATE[i-1]
+                preset = REQUIREMENTS_TEMPLATE[i]
                 response = await send_and_response_waiting_until_response(ctx,self.client, prompt=f'What would you like to name the {i}. xp role (1.lowest-5.highest).(exit to exit)', time=300,break_on=['exit'])
                 if response.lower() in ['none']:
                     continue
+                if response.lower() == 'exit':
+                    await ctx.send('The setup process was sucessfully exited.')
+                    return None
+                if response in roles_names:
+                    await ctx.send('You can\'t have two roles with the same name.\nYou will have to repeat the role naming process\n')
+                    return await role_name_defentition()
                 xp_requirement = await send_and_response_waiting_until_response_int(ctx,self.client,f'How much xp would you like there to be required for reaching this role. The defualt is {preset['xp']}. (Enter default for the default.)',time=300,break_on=['default'])
                 if isinstance(xp_requirement,str):
                     xp_requirement = preset['xp']
@@ -153,41 +159,50 @@ class Server_management(commands.Cog):
                 if isinstance(strikes_requirements,str):
                     strikes_requirements = preset['strikes']
                 roles_names[response] = {'xp':xp_requirement,'strikes':strikes_requirements,'pos':i}
-                if len(set(roles_names.values())) != len(roles_names.values()):
-                    await ctx.send('You can\'t have two roles with the same name.\nYou will have to repeat the role naming process\n')
-                    return await role_name_defentition()
+                # if len(set(roles_names.values())) != len(roles_names.values()):
+                #     await ctx.send('You can\'t have two roles with the same name.\nYou will have to repeat the role naming process\n')
+                #     return await role_name_defentition()
             return roles_names
         
         roles_name = await role_name_defentition()
-        if not roles_name:
+        if roles_name is None:
             return
         await ctx.send('Please make sure that the bot\'s role is above all of the other user roles that you want the bot to manage.\nThe most optimal position would be right below the owner role.\n\nIf you completed that enter ok to proceed.')
         response = await response_waiting_text(ctx,self.client,time=600)
         if response not in ['ok','y','yes']:
             return
-        for name , requirements in roles_name.items():
-            i = requirements['pos']
-            role = discord.utils.get(guild.roles, name= name)
-            if role is None:
-                await ctx.send(f'There is no role named {name}.\nWould you like me to create that role?')
-                response = await response_waiting(ctx,self.client,300)
-                if response is None:
-                    return
-                if response.content.lower() in ['y','yes']:
-                    if not guild.me.guild_permissions.manage_roles:
-                        await ctx.send('I do not have permissions to manage roles.\nI am required the permission to manage roles to automaticly setup this server.')
+        async def create_roles_required():
+            self.server_stats.stats[guild.id]['roles_requirements'] = {}
+            self.server_stats.stats[guild.id]['roles_imgs'] = {}
+            for name, requirements in roles_name.items():
+                i = requirements['pos']
+                role = discord.utils.get(guild.roles, name=name)
+                if role is None:
+                    await ctx.send(f'There is no role named {name}.\nWould you like me to create that role?')
+                    response = await response_waiting(ctx,self.client,300)
+                    if response is None:
                         return
-                    r,g,b = hex_color_to_rgb(permissions_per_role[i+1][1])
-                    rgb = other_rbg(r,g,b)
-                    await guild.create_role(name=name,permissions= permissions_per_role[i][0],color=discord.Color(rgb))
-                    role = typing.cast(discord.Role,discord.utils.get(guild.roles,name=name))#bcs it was just created
+                    if response.content.lower() in ['y','yes']:
+                        if not guild.me.guild_permissions.manage_roles:
+                            await ctx.send('I do not have permissions to manage roles.\nI am required the permission to manage roles to automaticly setup this server.')
+                            return
+                        r,g,b = hex_color_to_rgb(permissions_per_role[i][1])
+                        rgb = other_rbg(r,g,b)
+                        await guild.create_role(name=name,permissions= permissions_per_role[i][0],color=discord.Color(rgb))
+                        if i == 9:
+                            await ctx.send('As this is the owner role it is normally above the bot, so you will have to move it above the bots rank. ')
+                            break
+                        role = typing.cast(discord.Role,discord.utils.get(guild.roles,name=name))#bcs it was just created
+                        await guild.edit_role_positions({role:i})
+                    else:
+                        await ctx.send('All roles need to exist for the bot to work correctly. Please either create them yourself or let the bot create them.')
+                        return await create_roles_required()
+                    
+                if name not in self.server_stats.stats[guild.id]['roles_imgs'] or name not in self.server_stats.stats[guild.id]['roles_requirements']:
                     self.server_stats.stats[guild.id]['roles_imgs'][name] = {9: r'images/owner.png', 8: '','klassebot': r'images/bot.png', 7: r"images/admin.png",6: '',5: r"images/dev.png", 4: r"images/trial_dev.png", 3: r'images/lite_member.png', 2: r"images/member.png", 1: r'images/beginner.png', 'spammer':''}[i]
-                    self.server_stats.stats[guild.id]['roles_requirements'].pop(str(i))  #TODO Make the strikes limit on
-                    self.server_stats.stats[guild.id]['roles_requirements'][name] = requirements
-                    if i == 9:
-                        await ctx.send('As this is the owner role it is normally above the bot, so you will have to move it above the bots rank. ')
-                        break
-                    await guild.edit_role_positions({role:i})
+                    self.server_stats.stats[guild.id]['roles_requirements'][name] = requirements #TODO Make the strikes limit on
+
+        await create_roles_required() 
         # self.server_stats.stats[guild.id]['server_roles'] = roles_name#TODO DO NOT CREATE OWNER ROLE JUST SAVE IT, CREATE PERMISSION FOR THE OTHER 3 or so roles. 
         self.server_stats.stats[guild.id]['set_up'] = True
         self.server_stats.stats[guild.id]['suggestions_closed'] = False

@@ -27,6 +27,7 @@ from tests.basic_test import Basic_tests
 from quiz_system.quiz_cmds import Quiz_system
 from quiz_system.quiz_logic import Quiz_logics
 from server_management.server_management_cmds import Server_management
+import server_management.server_management_cmds as cmds
 from utils.typing_utils import Initialized_Bot
 load_dotenv('data/.env') 
 if platform.system().lower() == 'windows':
@@ -42,7 +43,7 @@ token = typing.cast(str,os.getenv('TOKEN'))
 user_stats = User_stats
 badges_imgs  = {}
 server_stats = Server_stats(client)
-
+print("IMPORTED FROM:", cmds.__file__)
 async def load_cogs():
     global basic_tests
     global client
@@ -172,7 +173,7 @@ async def on_ready():
     global server_stats
     global client
     client = typing.cast(Initialized_Bot,client)
-    if  getattr(client, 'set_up', False):
+    if getattr(client, 'set_up', False):
         return
     await server_stats.setup()
     #adds the other cogs to the main bot.

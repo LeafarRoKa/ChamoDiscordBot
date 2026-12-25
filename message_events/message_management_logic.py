@@ -233,20 +233,20 @@ async def send_and_response_waiting_until_response_int(ctx:GuildContext, client:
         str | None: Returns the recieved message content if the content is not in break on.
     """
     # await ctx.send(prompt)
-    response = await send_and_response_waiting_int(ctx,client,prompt,time,break_on,lower_bound,upper_bound)
+    response = await send_and_response_waiting_int(ctx,client,prompt,time,break_on=break_on,lower_bound=lower_bound,upper_bound=upper_bound)
     if not response:
-        return await send_and_response_waiting_until_response(ctx,client,prompt,time,break_on)
+        return await send_and_response_waiting_until_response(ctx,client,prompt=prompt,time=time,break_on=break_on)
     return response
 
 
 @typing.overload
-async def send_and_response_waiting_int(ctx:GuildContext,client:Initialized_Bot,prompt:str,time:int=30,break_on:tuple[()]=(),lower_bound:int|None=None,upper_bound:int|None=None) -> int: ...
+async def send_and_response_waiting_int(ctx:GuildContext,client:Initialized_Bot,prompt:str,time:int=30,*,break_on:tuple[()]=(),lower_bound:int|None=None,upper_bound:int|None=None) -> int: ...
 
 @typing.overload
-async def send_and_response_waiting_int(ctx:GuildContext,client:Initialized_Bot,prompt:str,time:int=30,break_on:list[str]=...,lower_bound:int|None=None,upper_bound:int|None=None) -> str|int: ...
+async def send_and_response_waiting_int(ctx:GuildContext,client:Initialized_Bot,prompt:str,time:int=30,*,break_on:list[str]=...,lower_bound:int|None=None,upper_bound:int|None=None) -> str|int: ...
 
 
-async def send_and_response_waiting_int(ctx:GuildContext, client:Initialized_Bot, prompt:str,time=30,break_on:list[str]|tuple[()]=(),lower_bound:int|None=None,upper_bound:int|None=None):
+async def send_and_response_waiting_int(ctx:GuildContext, client:Initialized_Bot, prompt:str,time=30,*,break_on:list[str]|tuple[()]=(),lower_bound:int|None=None,upper_bound:int|None=None):
     """A loop that asks a number until exists 
 
     Args:
@@ -261,7 +261,7 @@ async def send_and_response_waiting_int(ctx:GuildContext, client:Initialized_Bot
         return question_count
     if not question_count.isdigit() or lower_bound and int(question_count) < lower_bound or upper_bound and int(question_count) > upper_bound:
         await ctx.send(f'{question_count} is not a valid input.')
-        return typing.cast(int|str,await send_and_response_waiting_int(ctx,client,prompt,time,lower_bound,upper_bound,break_on=break_on))
+        return typing.cast(int|str,await send_and_response_waiting_int(ctx,client,prompt,time,lower_bound=lower_bound,upper_bound=upper_bound,break_on=break_on))
     return int(question_count)
 
 class Response_waiting():

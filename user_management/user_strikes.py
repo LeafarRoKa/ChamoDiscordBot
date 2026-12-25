@@ -35,7 +35,7 @@ async def strikes_punishments(member: discord.Member, server_stats:Server_stats,
     if not old_role or not spammer:
         server_stats.stats[guild.id]['set_up'] = False
         return
-    if old_role.name in list(server_stats.stats[guild.id]['roles_requirements'])[6:]:
+    if old_role.name in list(server_stats.stats[guild.id]['roles_requirements'].keys())[6:]:
         if strikes[member.id] < server_stats.stats[guild.id]['roles_requirements'].get(old_role.name, {}).get('strikes', 0) + 10:
             return
     if channel is None:

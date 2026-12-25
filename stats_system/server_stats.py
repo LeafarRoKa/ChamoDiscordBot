@@ -117,7 +117,7 @@ class Server_stats():
                 except:
                     continue
             #CANNOT BE MOVED TO SHARED VARS! Bcs it creates the User_stats with self here.
-            TEMPLATE:Guild_dict_structure = {'set_up':False,'user_stats':User_stats(self),'roles_requirements': {'1': {"xp": 0, "strikes": 99,'pos':1}, '2': {"xp": 500, "strikes": 99,'pos':2}, '3': {"xp": 2500, "strikes": 50,'pos':3},'4': {"xp": 5000, "strikes": 20,'pos':4}, '5': {"xp": 12500, "strikes": 10,'pos':5}},'roles_imgs':  {'owner': r'images/owner.png', 'mod':'','mini mod': '','klassebot': r'images/bot.png', 'admin': r"images/admin.png", 'dev': r"images/dev.png", 'trial dev': r"images/trial_dev.png", 'elite member': r'images/lite_member.png', 'member': r"images/member.png", 'beginner': r'images/beginner.png', 'spammer':''},'server_roles': {},'strikes':{},'allowed_channels':[],'suggestions_closed': True,'to_watch':{},'badges_imgs':{},'quizzes':{},'full_logs':{},'temp_logs':{},'remove_on_date':None}
+            TEMPLATE:Guild_dict_structure = {'set_up':False,'user_stats':User_stats(self),'roles_requirements': {},'roles_imgs': {},'server_roles': {},'strikes':{},'allowed_channels':[],'suggestions_closed': True,'to_watch':{},'badges_imgs':{},'quizzes':{},'full_logs':{},'temp_logs':{},'remove_on_date':None}
             for k in TEMPLATE:
                 if k not in stats[guild_id].keys():
                     stats[guild_id][k] = TEMPLATE[k]
@@ -134,9 +134,7 @@ class Server_stats():
                                         str(k) : 
                                         typing.cast(Quizzes_structure,{str(k2):int(str(v2)) if v2 and k2 in ['question_channel'] else int(str(v2)) if k2 in ['role_pinged'] and v2 else v2 for k2,v2 in v.items()}) for k,v in stats[guild_id]['quizzes'].items()}#TODO this is technically false but i did do it like that to simplify it. Bcs this is only for testing check if it can be fixed.
                 
-            stats[guild_id]['roles_imgs'] = {'owner': r'images/owner.png', 'mod':'','mini mod': '','klassebot': r'images/bot.png', 'admin': r"images/admin.png", 'dev': r"images/dev.png",
-                                              'trial dev': r"images/trial_dev.png", 'elite member': r'images/lite_member.png', 'member': r"images/member.png", 'beginner': r'images/beginner.png', 
-                                              'spammer':''} if stats[guild_id].get('roles_imgs') is None else stats[guild_id].get('roles_imgs')
+            stats[guild_id]['roles_imgs'] = {} if stats[guild_id].get('roles_imgs',None) is None else stats[guild_id]['roles_imgs']
 
             stats[guild_id]['temp_logs'] = typing.cast(TEMP_LOGS_PATTERN,{int(k) : {datetime.fromisoformat(str(k2)) if k2 != 'guild_id' else typing.cast(typing.Literal['guild_id'],str(k2)) : typing.cast(list[str],v2) if k2 != 'guild_id' else int(str(v2))  for k2,v2 in v.items()}  for k,v in stats[guild_id]['temp_logs'].items()})
             stats[guild_id]['full_logs'] = {int(k) : {datetime.fromisoformat(str(k2)):v2 for k2,v2 in v.items()} for k,v in stats[guild_id]['full_logs'].items()}
@@ -203,7 +201,7 @@ class Server_stats():
         self.stats[guild_id]['remove_on_date'] = make_datetime(datetime.now().date() +timedelta(days=90))
         
     def is_dict_complete(self):
-        TEMPLATE:Guild_dict_structure = {'set_up':False,'user_stats':User_stats(self),'roles_requirements': {'1': {"xp": 0, "strikes": 99,'pos':1}, '2': {"xp": 500, "strikes": 99,'pos':2}, '3': {"xp": 2500, "strikes": 50,'pos':3},'4': {"xp": 5000, "strikes": 20,'pos':4}, '5': {"xp": 12500, "strikes": 10,'pos':5}},'roles_imgs':  {'owner': r'images/owner.png', 'mod':'','mini mod': '','klassebot': r'images/bot.png', 'admin': r"images/admin.png", 'dev': r"images/dev.png", 'trial dev': r"images/trial_dev.png", 'elite member': r'images/lite_member.png', 'member': r"images/member.png", 'beginner': r'images/beginner.png', 'spammer':''},'server_roles': {},'strikes':{},'allowed_channels':[],'suggestions_closed': True,'to_watch':{},'badges_imgs':{},'quizzes':{},'full_logs':{},'temp_logs':{},'remove_on_date':None}
+        TEMPLATE:Guild_dict_structure = {'set_up':False,'user_stats':User_stats(self),'roles_requirements': {},'roles_imgs': {},'server_roles': {},'strikes':{},'allowed_channels':[],'suggestions_closed': True,'to_watch':{},'badges_imgs':{},'quizzes':{},'full_logs':{},'temp_logs':{},'remove_on_date':None}
         #roles_requirements:dict[int,dict[str,int]]
         #stats_copy =  deepcopy(self.stats)
         if not self.client:
@@ -226,4 +224,3 @@ class Server_stats():
 
     def user_stats(self,guild:discord.Guild) -> User_stats:
         return self.stats[guild.id]['user_stats']
-    

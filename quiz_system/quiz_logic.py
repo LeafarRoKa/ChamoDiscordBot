@@ -1,5 +1,5 @@
 from shared_vars import discord, DAYS, RESPOND_TO_QUIZ_CMD_NAME, REWARDS
-from stats_system.server_stats import Server_stats,commands
+from stats_system.server_stats import Server_stats
 from stats_system.user_stats import User_stats
 from datetime import datetime, timezone, timedelta
 from colorama import Fore
